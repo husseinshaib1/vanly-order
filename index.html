@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Vanly</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Vanly order page. A shop opens https://…/vanly-order/#<token> from the driver's WhatsApp message, picks products
+  and sends an order. Everything it may do goes through two database functions (see supabase/migration_v12_shop_orders.sql
+  in the app's repo): shop_order_page() and submit_shop_order(). The key below is Supabase's public key, the same one
+  that ships inside the app; it opens nothing by itself. The token sits after "#", so it is never sent to this host.
+  Source of truth: web/order/ in the app's repo. Colours copy src/design/tokens.ts.
+-->
+<style>
+  :root {
+    --ground: #F2F3EE; --surface: #FFFFFF; --line: #E4E7E1; --line-strong: #C3CBC4;
+    --ink: #0B1712; --ink-muted: #3F4A45; --brand: #0B5D3B; --on-brand: #FFFFFF;
+    --brand-deep: #0B3B27; --on-brand-muted: #B9D4C6; --brand-soft: #E3EFE8; --selected: #F1F9F4;
+    --action: #F2A93B; --on-action: #2B1A00;
+    --info-fg: #1D4FB8; --info-bg: #E8EEF9; --danger-fg: #A3140C; --danger-bg: #FDE3E0;
+    --success-fg: #05683F; --success-bg: #DDF4E7; --disabled-bg: #D5DAD3; --disabled-ink: #3F4A45;
+    --radius: 16px; --radius-sm: 12px; --gap: 16px; --touch: 48px;
+    --font: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0B1210; --surface: #16201B; --line: #24302B; --line-strong: #33433B;
+      --ink: #EEF3F0; --ink-muted: #B4C2BB; --brand: #3FBF84; --on-brand: #04200F;
+      --brand-deep: #10392A; --on-brand-muted: #A9CBB9; --brand-soft: #123524; --selected: #12281D;
+      --info-fg: #9DB8F5; --info-bg: #172238; --danger-fg: #FF8D82; --danger-bg: #3A1714;
+      --success-fg: #5FD99C; --success-bg: #123524; --disabled-bg: #24302B; --disabled-ink: #B4C2BB;
+    }
+  }
+  html[lang="en"] { --font: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font); }
+  body { font-size: 17px; line-height: 1.5; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+
+  header.hero { background: var(--brand-deep); color: #fff; padding: 20px 0 24px; }
+  .hero .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hero .brand { display: flex; align-items: center; gap: 8px; color: var(--on-brand-muted); font-weight: 700; font-size: 15px; }
+  .hero .brand img { width: 28px; height: 21px; }
+  .hero h1 { margin: 16px 0 2px; font-size: 26px; line-height: 1.3; font-weight: 800; overflow-wrap: anywhere; }
+  .hero p { margin: 0; color: var(--on-brand-muted); font-size: 16px; overflow-wrap: anywhere; }
+  .lang { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+          background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .note { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 16px; }
+  .note.info { background: var(--info-bg); color: var(--info-fg); }
+  .note.ok { background: var(--success-bg); color: var(--success-fg); }
+  .note.bad { background: var(--danger-bg); color: var(--danger-fg); }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .search { position: sticky; top: 0; z-index: 2; background: var(--ground); padding: 12px 0 8px; }
+  .search input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+                  background: var(--surface); font-size: 17px; }
+  .search input:focus, textarea:focus { outline: 3px solid var(--brand); outline-offset: 1px; }
+  .chips { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+          font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .linkbtn { min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--brand); font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+  ul.list { list-style: none; margin: 8px 0 0; padding: 0; }
+  ul.list li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  ul.list li.on { background: var(--selected); border-color: var(--brand); }
+  .pinfo { flex: 1; min-width: 0; }
+  .pname { font-weight: 800; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+  .pmeta { color: var(--ink-muted); font-size: 15px; }
+  .step { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .step button { width: var(--touch); height: var(--touch); border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+                 background: var(--surface); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .step button.plus { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .step input { width: 56px; height: var(--touch); text-align: center; border-radius: var(--radius-sm); border: 1px solid var(--line);
+                background: var(--surface); font-weight: 800; font-size: 18px; }
+  .empty { text-align: center; color: var(--ink-muted); padding: 32px 0; }
+
+  footer.bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 3; background: var(--surface); border-top: 1px solid var(--line);
+               padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+  .bar .wrap { display: flex; align-items: center; gap: 12px; }
+  .bar .sum { flex: 1; min-width: 0; }
+  .bar .sum b { display: block; font-size: 20px; }
+  .bar .sum span { color: var(--ink-muted); font-size: 15px; }
+  .btn { min-height: 56px; padding: 0 24px; border-radius: var(--radius); border: 0; font-weight: 800; font-size: 18px; cursor: pointer; }
+  .btn.main { background: var(--brand); color: var(--on-brand); }
+  .btn.money { background: var(--action); color: var(--on-action); }
+  .btn.ghost { background: transparent; color: var(--brand); }
+  .btn:disabled { background: var(--disabled-bg); color: var(--disabled-ink); cursor: default; }
+  .btn.wide { width: 100%; }
+
+  .review li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .review li:last-child { border-bottom: 0; }
+  label.field { display: block; font-weight: 700; margin: 20px 0 8px; }
+  textarea { width: 100%; min-height: 96px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+             background: var(--surface); resize: vertical; }
+  .center { text-align: center; padding: 48px 0 24px; }
+  .center h2 { font-size: 26px; margin: 16px 0 8px; }
+  .center p { color: var(--ink-muted); margin: 0 0 24px; }
+  .tick { width: 72px; height: 72px; border-radius: 50%; background: var(--success-bg); color: var(--success-fg); display: inline-flex;
+          align-items: center; justify-content: center; font-size: 40px; font-weight: 800; }
+  .muted { color: var(--ink-muted); }
+  .hidden { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><img src="mark.svg" alt=""><span>Vanly</span></div>
+      <button class="lang" id="lang" type="button"></button>
+    </div>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </div>
+</header>
+
+<main class="wrap" id="main" aria-live="polite"></main>
+
+<footer class="bar hidden" id="bar">
+  <div class="wrap">
+    <div class="sum"><b id="barCount"></b><span id="barTotal"></span></div>
+    <button class="btn money" id="barNext" type="button"></button>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const SUPABASE_URL = 'https://zozhkervegahcwvmfblq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_D2rsoUg-68RUr2LTgYrNEA_97Ur7rTN';
+
+// Everyday Lebanese Arabic, the same voice as the app.
+const T = {
+  ar: {
+    other: 'English', loading: 'عم نحمّل…', orderFrom: 'اطلب من {shop}', orderFor: 'طلبية لـ {customer}', orderTitle: 'طلبية جديدة',
+    search: 'دوّر على منتج', all: 'كل المنتجات', mine: 'طلبيتي ({n})', clear: 'فضّي الكل',
+    filled: 'عبّينالك طلبيتك الماضية. غيّر اللي بدك ياه وابعت.', waiting: 'في طلبية إلك بعدها ناطرة السائق. فيك تبعت وحدة تانية إذا بدك.',
+    noMatch: 'ما في منتج بهالإسم', noProducts: 'ما في منتجات بعد.', carton: 'الكرتونة {n}',
+    items: { one: 'منتج واحد', two: 'منتجين', few: '{n} منتجات', many: '{n} منتج' }, nothing: 'ما اخترت شي بعد',
+    estTotal: 'المجموع تقريبًا {total}', totalLabel: 'المجموع تقريبًا', next: 'كمّل', review: 'راجع الطلبية',
+    priceNote: 'الأسعار تقريبية. الفاتورة بتطلع وقت التسليم.', noteLabel: 'ملاحظة للسائق (إذا بدك)', notePh: 'مثلًا: جيبها قبل الضهر',
+    send: 'ابعت الطلبية', sending: 'عم نبعت…', back: 'رجوع', edit: 'عدّل الطلبية',
+    sentTitle: 'وصلت الطلبية', sentBody: '{shop} رح يشوفها عالتطبيق.', another: 'اعمل طلبية تانية',
+    dead: 'هالرابط ما عاد يشتغل. اطلب رابط جديد من السائق.', noLink: 'الرابط ناقص. افتحو من رسالة الواتساب كاملة.',
+    offline: 'ما في إنترنت أو صار في مشكلة. جرّب كمان مرة.', retry: 'جرّب كمان مرة', tooMany: 'بعتت طلبيات كتير اليوم. احكي السائق مباشرة.',
+    less: 'نقّص {name}', more: 'زيد {name}', qty: 'كمية {name}', theDriver: 'السائق',
+  },
+  en: {
+    other: 'عربي', loading: 'Loading…', orderFrom: 'Order from {shop}', orderFor: 'Order for {customer}', orderTitle: 'New order',
+    search: 'Search for a product', all: 'All products', mine: 'My order ({n})', clear: 'Clear all',
+    filled: 'We filled in your last order. Change what you need and send.', waiting: 'You have an order still waiting for the driver. You can send another if you like.',
+    noMatch: 'No product with that name', noProducts: 'No products yet.', carton: 'Carton of {n}',
+    items: { one: '1 item', two: '2 items', few: '{n} items', many: '{n} items' }, nothing: 'Nothing picked yet',
+    estTotal: 'About {total} in all', totalLabel: 'Estimated total', next: 'Next', review: 'Check your order',
+    priceNote: 'Prices are a guide. The invoice is made on delivery.', noteLabel: 'Note for the driver (optional)', notePh: 'For example: before noon please',
+    send: 'Send order', sending: 'Sending…', back: 'Back', edit: 'Change order',
+    sentTitle: 'Order sent', sentBody: '{shop} will see it in the app.', another: 'Make another order',
+    dead: 'This link no longer works. Ask the driver for a new one.', noLink: 'The link is incomplete. Open it from the full WhatsApp message.',
+    offline: 'No internet, or something went wrong. Try again.', retry: 'Try again', tooMany: 'You sent many orders today. Please call the driver.',
+    less: 'Less {name}', more: 'More {name}', qty: 'Quantity of {name}', theDriver: 'The driver',
+  },
+};
+
+const token = decodeURIComponent((location.hash || '').replace(/^#/, '').split('&')[0]).trim();
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+let lang = store('vanly-lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ar');
+let data = null;                 // what shop_order_page() returned
+const qty = new Map();           // product code -> quantity
+let view = 'list', filter = 'all', query = '', note = '', busy = false, filledFromLast = false;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const tr = (k, p) => { let s = T[lang][k]; for (const [a, b] of Object.entries(p || {})) s = s.split('{' + a + '}').join(b); return s; };
+const count = (n) => { const f = T[lang].items; const s = n === 1 ? f.one : n === 2 ? f.two : n >= 3 && n <= 10 ? f.few : f.many; return s.split('{n}').join(n); };
+const shopName = () => (data && data.shop) || tr('theDriver');
+
+function money(v, cur) {
+  cur = cur || (data && data.currency) || 'USD';
+  if (cur === 'LBP') { const s = Math.round(v).toLocaleString('en'); return lang === 'ar' ? s + ' ل.ل' : s + ' LBP'; }
+  let digits = 2;
+  try { digits = new Intl.NumberFormat('en', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits; } catch (e) { /* unknown code */ }
+  const n = Number(v).toLocaleString('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const sym = cur === 'USD' ? '$' : cur;
+  return lang === 'ar' ? n + ' ' + sym : (sym === '$' ? '$' + n : n + ' ' + sym);
+}
+const num = (s) => '<span class="num">' + esc(s) + '</span>';
+
+function picked() {
+  if (!data) return [];
+  return data.products.filter((p) => (qty.get(p.code) || 0) > 0).map((p) => ({ ...p, qty: qty.get(p.code) }));
+}
+const total = () => picked().reduce((s, p) => s + p.qty * Number(p.price || 0), 0);
+function saveDraft() { store('vanly-draft-' + token, JSON.stringify({ q: [...qty], note })); }
+
+function setLang(l) {
+  lang = l; store('vanly-lang', l);
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  render();
+}
+
+async function rpc(fn, body) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) { let m = ''; try { m = JSON.parse(text).message || ''; } catch (e) { /* not json */ } const err = new Error(m || 'http ' + res.status); err.code = m; throw err; }
+  return text ? JSON.parse(text) : null;
+}
+
+async function load() {
+  if (!token || token.length < 16) { view = 'error'; data = null; render('noLink'); return; }
+  view = 'loading'; render();
+  try {
+    data = await rpc('shop_order_page', { p_token: token });
+    if (!data) { view = 'error'; render('dead'); return; }
+    if (!store('vanly-lang') && (data.lang === 'en' || data.lang === 'ar')) { lang = data.lang; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
+    const codes = new Set(data.products.map((p) => p.code));
+    qty.clear();
+    let draft = null;
+    try { draft = JSON.parse(store('vanly-draft-' + token) || 'null'); } catch (e) { draft = null; }
+    if (draft && Array.isArray(draft.q) && draft.q.length) {
+      for (const [c, n] of draft.q) if (codes.has(c) && n > 0) qty.set(c, n);
+      note = draft.note || '';
+    } else {
+      for (const l of data.last || []) if (codes.has(l.code) && Number(l.qty) > 0) qty.set(l.code, (qty.get(l.code) || 0) + Math.max(1, Math.round(Number(l.qty))));
+      filledFromLast = qty.size > 0;
+    }
+    filter = qty.size ? 'mine' : 'all';
+    view = 'list'; render();
+  } catch (e) { view = 'error'; render('offline'); }
+}
+
+function setQty(code, n) {
+  n = Math.max(0, Math.min(9999, Math.floor(Number(n) || 0)));
+  if (n) qty.set(code, n); else qty.delete(code);
+  saveDraft();
+}
+
+function header() {
+  $('lang').textContent = T[lang].other;
+  $('lang').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'بدّل عالعربي');
+  $('title').textContent = data ? tr('orderFrom', { shop: shopName() }) : tr('orderTitle');
+  $('subtitle').textContent = data && data.customer ? tr('orderFor', { customer: data.customer }) : '';
+  document.title = $('title').textContent + ' · Vanly';
+}
+
+function renderBar() {
+  const show = view === 'list' && !!data && data.products.length > 0;
+  $('bar').classList.toggle('hidden', !show);
+  if (!show) return;
+  const n = picked().length;
+  $('barCount').textContent = n ? count(n) : T[lang].nothing;
+  $('barTotal').innerHTML = n ? esc(tr('estTotal', { total: '⁨' + money(total()) + '⁩' })) : '';
+  $('barNext').textContent = T[lang].next;
+  $('barNext').disabled = n === 0;
+}
+
+function listHtml() {
+  const q = query.trim().toLowerCase();
+  let rows = data.products;
+  if (filter === 'mine') rows = rows.filter((p) => (qty.get(p.code) || 0) > 0);
+  if (q) rows = rows.filter((p) => p.name.toLowerCase().includes(q) || String(p.code).toLowerCase() === q);
+  const n = picked().length;
+  let h = '';
+  if (data.open > 0) h += '<p class="note info">' + esc(T[lang].waiting) + '</p>';
+  if (filledFromLast && n) h += '<p class="note ok">' + esc(T[lang].filled) + '</p>';
+  h += '<div class="search"><label class="sr" for="q">' + esc(T[lang].search) + '</label>'
+     + '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="' + esc(T[lang].search) + '" value="' + esc(query) + '">'
+     + '<div class="row-between"><div class="chips" role="group">'
+     + '<button type="button" class="chip" data-filter="all" aria-pressed="' + (filter === 'all') + '">' + esc(T[lang].all) + '</button>'
+     + '<button type="button" class="chip" data-filter="mine" aria-pressed="' + (filter === 'mine') + '">' + esc(tr('mine', { n: String(n) })) + '</button>'
+     + '</div>' + (n ? '<button type="button" class="linkbtn" id="clear">' + esc(T[lang].clear) + '</button>' : '') + '</div></div>';
+  if (!data.products.length) return h + '<p class="empty">' + esc(T[lang].noProducts) + '</p>';
+  if (!rows.length) return h + '<p class="empty">' + esc(q ? T[lang].noMatch : T[lang].nothing) + '</p>';
+  h += '<ul class="list">';
+  for (const p of rows.slice(0, 400)) {
+    const v = qty.get(p.code) || 0;
+    const meta = [money(Number(p.price || 0))];
+    if (p.case > 1) meta.push(tr('carton', { n: String(p.case) }));
+    h += '<li class="card' + (v ? ' on' : '') + '" data-code="' + esc(p.code) + '">'
+       + '<div class="pinfo"><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + meta.map((m) => '<span>' + esc(m) + '</span>').join(' · ') + '</div></div>'
+       + '<div class="step">'
+       + (v ? '<button type="button" data-act="minus" aria-label="' + esc(tr('less', { name: p.name })) + '">−</button>'
+            + '<input type="number" inputmode="numeric" min="0" max="9999" data-act="set" value="' + v + '" aria-label="' + esc(tr('qty', { name: p.name })) + '">' : '')
+       + '<button type="button" class="plus" data-act="plus" aria-label="' + esc(tr('more', { name: p.name })) + '">+</button>'
+       + '</div></li>';
+  }
+  return h + '</ul>';
+}
+
+function reviewHtml() {
+  const items = picked();
+  let h = '<h2 style="margin:20px 0 8px;font-size:24px">' + esc(T[lang].review) + '</h2>';
+  h += '<div class="card" style="padding:4px 16px"><ul class="list review" style="margin:0">';
+  for (const p of items) {
+    h += '<li><span><b>' + num(p.qty) + ' ×</b> <bdi>' + esc(p.name) + '</bdi></span><span class="num">' + esc(money(p.qty * Number(p.price || 0))) + '</span></li>';
+  }
+  h += '</ul></div>';
+  h += '<p class="row-between" style="margin:16px 4px 0"><b>' + esc(T[lang].totalLabel) + '</b><b class="num">' + esc(money(total())) + '</b></p>';
+  h += '<p class="muted" style="margin:4px 4px 0;font-size:15px">' + esc(T[lang].priceNote) + '</p>';
+  h += '<label class="field" for="note">' + esc(T[lang].noteLabel) + '</label>'
+     + '<textarea id="note" maxlength="500" placeholder="' + esc(T[lang].notePh) + '">' + esc(note) + '</textarea>';
+  h += '<div style="display:grid;gap:8px;margin-top:20px">'
+     + '<button type="button" class="btn money wide" id="send"' + (busy ? ' disabled' : '') + '>' + esc(busy ? T[lang].sending : T[lang].send) + '</button>'
+     + '<button type="button" class="btn ghost wide" id="back">' + esc(T[lang].edit) + '</button></div>';
+  return h;
+}
+
+function render(errorKey) {
+  header();
+  const main = $('main');
+  if (view === 'loading') main.innerHTML = '<p class="center muted">' + esc(T[lang].loading) + '</p>';
+  else if (view === 'error') {
+    const key = errorKey || main.dataset.err || 'offline';
+    main.dataset.err = key;
+    main.innerHTML = '<div class="center"><p class="note bad">' + esc(T[lang][key]) + '</p>'
+      + (key === 'offline' ? '<button type="button" class="btn main" id="retry">' + esc(T[lang].retry) + '</button>' : '') + '</div>';
+  } else if (view === 'sent') {
+    main.innerHTML = '<div class="center"><span class="tick" aria-hidden="true">✓</span><h2>' + esc(T[lang].sentTitle) + '</h2><p>'
+      + esc(tr('sentBody', { shop: shopName() })) + '</p><button type="button" class="btn main" id="again">' + esc(T[lang].another) + '</button></div>';
+  } else if (view === 'review') main.innerHTML = reviewHtml();
+  else {
+    const hadFocus = document.activeElement && document.activeElement.id === 'q';
+    main.innerHTML = listHtml();
+    if (hadFocus) { const i = $('q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  }
+  renderBar();
+}
+
+async function send() {
+  if (busy) return;
+  const items = picked().map((p) => ({ code: p.code, qty: p.qty }));
+  if (!items.length) return;
+  busy = true; render();
+  try {
+    await rpc('submit_shop_order', { p_token: token, p_items: items, p_note: note.trim() });
+    busy = false; qty.clear(); note = ''; store('vanly-draft-' + token, null);
+    data.open = (data.open || 0) + 1; filledFromLast = false;
+    view = 'sent'; render(); window.scrollTo(0, 0);
+  } catch (e) {
+    busy = false;
+    const key = /too_many/.test(e.code || e.message) ? 'tooMany' : /link_not_found/.test(e.code || e.message) ? 'dead' : 'offline';
+    render();
+    const box = document.createElement('p'); box.className = 'note bad'; box.textContent = T[lang][key];
+    $('main').prepend(box); window.scrollTo(0, 0);
+  }
+}
+
+// One set of listeners on the page; the content underneath is redrawn.
+$('lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
+$('barNext').addEventListener('click', () => { if (picked().length) { view = 'review'; render(); window.scrollTo(0, 0); } });
+$('main').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'retry') return load();
+  if (b.id === 'again') { view = 'list'; filter = 'all'; render(); return; }
+  if (b.id === 'back') { view = 'list'; render(); return; }
+  if (b.id === 'send') return send();
+  if (b.id === 'clear') { qty.clear(); filledFromLast = false; saveDraft(); filter = 'all'; render(); return; }
+  if (b.dataset.filter) { filter = b.dataset.filter; render(); return; }
+  const li = b.closest('li[data-code]'); if (!li) return;
+  const code = li.dataset.code, v = qty.get(code) || 0;
+  if (b.dataset.act === 'plus') setQty(code, v + 1);
+  if (b.dataset.act === 'minus') setQty(code, v - 1);
+  render();
+});
+$('main').addEventListener('input', (e) => {
+  if (e.target.id === 'q') { query = e.target.value; render(); }
+  else if (e.target.id === 'note') { note = e.target.value; saveDraft(); }
+});
+$('main').addEventListener('change', (e) => {
+  if (e.target.dataset.act !== 'set') return;
+  const li = e.target.closest('li[data-code]'); setQty(li.dataset.code, e.target.value); render();
+});
+window.addEventListener('hashchange', () => location.reload());
+
+document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+load();
+</script>
+</body>
+</html>
