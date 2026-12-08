@@ -145,7 +145,7 @@ const T = {
   ar: {
     other: 'English', loading: 'عم نحمّل…', orderFrom: 'اطلب من {shop}', orderFor: 'طلبية لـ {customer}', orderTitle: 'طلبية جديدة',
     search: 'دوّر على منتج', all: 'كل المنتجات', mine: 'طلبيتي ({n})', clear: 'فضّي الكل',
-    filled: 'عبّينالك طلبيتك الماضية. غيّر اللي بدك ياه وابعت.', waiting: 'في طلبية إلك بعدها ناطرة السائق. فيك تبعت وحدة تانية إذا بدك.',
+    waiting: 'في طلبية إلك بعدها ناطرة السائق. فيك تبعت وحدة تانية إذا بدك.',
     noMatch: 'ما في منتج بهالإسم', noProducts: 'ما في منتجات بعد.', carton: 'الكرتونة {n}',
     items: { one: 'منتج واحد', two: 'منتجين', few: '{n} منتجات', many: '{n} منتج' }, nothing: 'ما اخترت شي بعد',
     estTotal: 'المجموع تقريبًا {total}', totalLabel: 'المجموع تقريبًا', next: 'كمّل', review: 'راجع الطلبية',
@@ -159,7 +159,7 @@ const T = {
   en: {
     other: 'عربي', loading: 'Loading…', orderFrom: 'Order from {shop}', orderFor: 'Order for {customer}', orderTitle: 'New order',
     search: 'Search for a product', all: 'All products', mine: 'My order ({n})', clear: 'Clear all',
-    filled: 'We filled in your last order. Change what you need and send.', waiting: 'You have an order still waiting for the driver. You can send another if you like.',
+    waiting: 'You have an order still waiting for the driver. You can send another if you like.',
     noMatch: 'No product with that name', noProducts: 'No products yet.', carton: 'Carton of {n}',
     items: { one: '1 item', two: '2 items', few: '{n} items', many: '{n} items' }, nothing: 'Nothing picked yet',
     estTotal: 'About {total} in all', totalLabel: 'Estimated total', next: 'Next', review: 'Check your order',
@@ -177,7 +177,7 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 let lang = store('vanly-lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ar');
 let data = null;                 // what shop_order_page() returned
 const qty = new Map();           // product code -> quantity
-let view = 'list', filter = 'all', query = '', note = '', busy = false, filledFromLast = false;
+let view = 'list', filter = 'all', query = '', note = '', busy = false;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -231,12 +231,10 @@ async function load() {
     qty.clear();
     let draft = null;
     try { draft = JSON.parse(store('vanly-draft-' + token) || 'null'); } catch (e) { draft = null; }
+    // Only the shop's own unsent picks come back; nothing is filled in from earlier orders.
     if (draft && Array.isArray(draft.q) && draft.q.length) {
       for (const [c, n] of draft.q) if (codes.has(c) && n > 0) qty.set(c, n);
       note = draft.note || '';
-    } else {
-      for (const l of data.last || []) if (codes.has(l.code) && Number(l.qty) > 0) qty.set(l.code, (qty.get(l.code) || 0) + Math.max(1, Math.round(Number(l.qty))));
-      filledFromLast = qty.size > 0;
     }
     filter = qty.size ? 'mine' : 'all';
     view = 'list'; render();
@@ -276,7 +274,6 @@ function listHtml() {
   const n = picked().length;
   let h = '';
   if (data.open > 0) h += '<p class="note info">' + esc(T[lang].waiting) + '</p>';
-  if (filledFromLast && n) h += '<p class="note ok">' + esc(T[lang].filled) + '</p>';
   h += '<div class="search"><label class="sr" for="q">' + esc(T[lang].search) + '</label>'
      + '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="' + esc(T[lang].search) + '" value="' + esc(query) + '">'
      + '<div class="row-between"><div class="chips" role="group">'
@@ -348,7 +345,7 @@ async function send() {
   try {
     await rpc('submit_shop_order', { p_token: token, p_items: items, p_note: note.trim() });
     busy = false; qty.clear(); note = ''; store('vanly-draft-' + token, null);
-    data.open = (data.open || 0) + 1; filledFromLast = false;
+    data.open = (data.open || 0) + 1;
     view = 'sent'; render(); window.scrollTo(0, 0);
   } catch (e) {
     busy = false;
@@ -368,7 +365,7 @@ $('main').addEventListener('click', (e) => {
   if (b.id === 'again') { view = 'list'; filter = 'all'; render(); return; }
   if (b.id === 'back') { view = 'list'; render(); return; }
   if (b.id === 'send') return send();
-  if (b.id === 'clear') { qty.clear(); filledFromLast = false; saveDraft(); filter = 'all'; render(); return; }
+  if (b.id === 'clear') { qty.clear(); saveDraft(); filter = 'all'; render(); return; }
   if (b.dataset.filter) { filter = b.dataset.filter; render(); return; }
   const li = b.closest('li[data-code]'); if (!li) return;
   const code = li.dataset.code, v = qty.get(code) || 0;
