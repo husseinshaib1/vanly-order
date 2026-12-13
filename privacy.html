@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Vanly – Privacy policy</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<!--
+  Vanly privacy policy (Google Play asks for a public link to one: Play Console -> App content -> Privacy policy).
+  Published with the order page: https://order.vanly.store/privacy.html. Source of truth: web/order/ in the app's repo.
+  One page, three languages (?lang=en|ar|fr, otherwise the browser's language). Keep the three versions saying the
+  same thing, and update "Last updated" when anything changes. No scripts other than the language switch, no fonts
+  or trackers loaded from other sites.
+-->
+<style>
+  :root {
+    --ground: #F2F3EE; --surface: #FFFFFF; --line: #E4E7E1; --ink: #0B1712; --ink-muted: #3F4A45;
+    --brand: #0B5D3B; --brand-deep: #0B3B27; --on-brand-muted: #B9D4C6; color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #0B1210; --surface: #16201B; --line: #24302B; --ink: #EEF3F0; --ink-muted: #B4C2BB;
+            --brand: #3FBF84; --brand-deep: #10392A; --on-brand-muted: #A9CBB9; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: system-ui, 'Segoe UI', Roboto, Tahoma, sans-serif; }
+  body { font-size: 17px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  header { background: var(--brand-deep); color: #fff; padding: 20px 0 24px; }
+  header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header .brand { display: flex; align-items: center; gap: 8px; color: var(--on-brand-muted); font-weight: 700; }
+  header .brand img { width: 28px; height: 21px; }
+  header h1 { margin: 16px 0 0; font-size: 26px; line-height: 1.3; }
+  nav { display: flex; gap: 8px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+          border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 700; text-decoration: none; }
+  nav a[aria-current="true"] { background: rgba(255,255,255,.18); }
+  main { padding: 8px 0 48px; }
+  section[lang] { display: none; }
+  section[lang].on { display: block; }
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--ink-muted); }
+  ul { padding-inline-start: 22px; }
+  a { color: var(--brand); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 18px 12px; margin-top: 16px; }
+  .num { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><img src="mark.svg" alt="">Vanly</div>
+      <nav aria-label="Language">
+        <a href="?lang=en" data-lang="en" hreflang="en">English</a>
+        <a href="?lang=fr" data-lang="fr" hreflang="fr">Français</a>
+        <a href="?lang=ar" data-lang="ar" hreflang="ar">عربي</a>
+      </nav>
+    </div>
+    <h1 id="title">Privacy policy</h1>
+  </div>
+</header>
+<main class="wrap">
+
+<!-- ───────── English ───────── -->
+<section lang="en" dir="ltr" data-title="Privacy policy">
+  <div class="card">
+    <p class="muted">Last updated: 13 December 2026</p>
+    <p>Vanly is an invoicing app for van-sales drivers and small shops. This page explains what the app and its web pages collect, why, who else handles it, and how to delete it. We do not sell your data, we show no ads, and we do not track you across other apps or websites.</p>
+  </div>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><b>Your account:</b> your phone number (or email for older accounts) and your password. The password is stored only as a secure hash; we can not read it.</li>
+    <li><b>What you enter to run your business:</b> products and prices, shops and their names, phone numbers, addresses and notes, receipts, payments, debts and credit, returns, van stock and loads, routes and visits, and your settings. This is kept so it is backed up and the same on all your phones.</li>
+    <li><b>Location (only if you use it):</b> the precise location of the phone at the moment you finish a sale (when "Stamp location on invoices" is on) or when you tap "Set location here" for a shop. The app never reads location in the background.</li>
+    <li><b>Orders from your shops:</b> when a shop uses its order link, the items, quantities and note it sends.</li>
+    <li><b>Subscription:</b> your plan, paid-until date and the activation keys you used.</li>
+    <li><b>Crash reports:</b> if the app crashes, a technical report (the error, the screen, the phone model, Android version and app version). It does not include your name, account, shops, amounts or anything you typed.</li>
+  </ul>
+
+  <h2>What stays on your phone</h2>
+  <ul>
+    <li><b>Camera:</b> used to scan barcodes. Scanning images are not saved or sent.</li>
+    <li><b>Your shop logo:</b> the picture you choose for receipts stays on the phone.</li>
+    <li><b>WhatsApp:</b> when you send a receipt or message, the app opens WhatsApp with the text ready and you send it yourself. We do not read your WhatsApp messages or contacts.</li>
+  </ul>
+
+  <h2>Supplier receipt photos</h2>
+  <p>If you use "Supplier receipt", the photo you take or choose is sent to Anthropic (the company behind the Claude AI model) only to read the products, quantities and prices on it. We do not keep the photo. Anthropic processes it under its commercial terms, which do not allow using it to train its models.</p>
+
+  <h2>Who handles your data</h2>
+  <ul>
+    <li><b>Supabase</b> stores the accounts and business data (our database and sign-in).</li>
+    <li><b>Anthropic</b> reads supplier receipt photos, as above.</li>
+    <li><b>Sentry</b> receives crash reports.</li>
+    <li><b>GitHub Pages</b> hosts the order page and this page.</li>
+  </ul>
+  <p>They act only on our behalf. We share nothing else with anyone, unless the law requires it. Data is encrypted in transit (HTTPS).</p>
+
+  <h2>Who can see your data</h2>
+  <p>Only you, signed in to your account. A shop that opens its order link sees your product names and prices and can send you an order; it sees nothing else. We look at an account only to give support or when the law requires it.</p>
+
+  <h2>How long we keep it, and deleting it</h2>
+  <p>We keep your data while your account exists. You can delete your account and all its data at any time:</p>
+  <ul>
+    <li>in the app: <b>More › Delete my account</b>, or</li>
+    <li>on the web: <a href="delete-account.html?lang=en">order.vanly.store/delete-account.html</a>.</li>
+  </ul>
+  <p>Deletion is immediate and can not be undone. Copies in our provider's backups disappear as those backups are replaced. Crash reports are kept for up to 90 days.</p>
+
+  <h2>Children</h2>
+  <p>Vanly is a business app and is not meant for children.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, we update this page and its date. Questions: message us on WhatsApp at <span class="num">+961 70 720 475</span>.</p>
+</section>
+
+<!-- ───────── Français ───────── -->
+<section lang="fr" dir="ltr" data-title="Politique de confidentialité">
+  <div class="card">
+    <p class="muted">Dernière mise à jour : 13 décembre 2026</p>
+    <p>Vanly est une application de facturation pour les vendeurs en camionnette et les petits magasins. Cette page explique ce que l'application et ses pages web collectent, pourquoi, qui d'autre le traite, et comment le supprimer. Nous ne vendons pas vos données, nous n'affichons aucune publicité et nous ne vous suivons pas dans d'autres applications ou sites.</p>
+  </div>
+
+  <h2>Ce que nous collectons</h2>
+  <ul>
+    <li><b>Votre compte :</b> votre numéro de téléphone (ou votre e-mail pour les anciens comptes) et votre mot de passe. Le mot de passe est conservé uniquement sous forme d'empreinte sécurisée ; nous ne pouvons pas le lire.</li>
+    <li><b>Ce que vous saisissez pour votre activité :</b> produits et prix, magasins avec leurs noms, numéros, adresses et notes, reçus, paiements, dettes et avoirs, retours, stock et chargements de la camionnette, tournées et visites, et vos réglages. Ces données sont conservées pour être sauvegardées et identiques sur tous vos téléphones.</li>
+    <li><b>Position (seulement si vous l'utilisez) :</b> la position précise du téléphone au moment où vous terminez une vente (si « Noter la position sur les factures » est activé) ou quand vous touchez « Position ici » pour un magasin. L'application ne lit jamais la position en arrière-plan.</li>
+    <li><b>Commandes de vos magasins :</b> quand un magasin utilise son lien de commande, les articles, quantités et la note qu'il envoie.</li>
+    <li><b>Abonnement :</b> votre formule, la date de fin payée et les clés d'activation utilisées.</li>
+    <li><b>Rapports de plantage :</b> si l'application plante, un rapport technique (l'erreur, l'écran, le modèle du téléphone, la version d'Android et de l'application). Il ne contient ni votre nom, ni votre compte, ni vos magasins, ni montants, ni ce que vous avez tapé.</li>
+  </ul>
+
+  <h2>Ce qui reste sur votre téléphone</h2>
+  <ul>
+    <li><b>Appareil photo :</b> utilisé pour scanner les codes-barres. Les images du scan ne sont ni enregistrées ni envoyées.</li>
+    <li><b>Le logo de votre magasin :</b> l'image choisie pour les reçus reste sur le téléphone.</li>
+    <li><b>WhatsApp :</b> quand vous envoyez un reçu ou un message, l'application ouvre WhatsApp avec le texte prêt et c'est vous qui l'envoyez. Nous ne lisons ni vos messages WhatsApp ni vos contacts.</li>
+  </ul>
+
+  <h2>Photos de factures fournisseur</h2>
+  <p>Si vous utilisez « Facture fournisseur », la photo prise ou choisie est envoyée à Anthropic (la société qui développe le modèle d'IA Claude) uniquement pour lire les produits, quantités et prix. Nous ne gardons pas la photo. Anthropic la traite selon ses conditions commerciales, qui ne permettent pas de l'utiliser pour entraîner ses modèles.</p>
+
+  <h2>Qui traite vos données</h2>
+  <ul>
+    <li><b>Supabase</b> héberge les comptes et les données (notre base de données et la connexion).</li>
+    <li><b>Anthropic</b> lit les photos de factures fournisseur, comme ci-dessus.</li>
+    <li><b>Sentry</b> reçoit les rapports de plantage.</li>
+    <li><b>GitHub Pages</b> héberge la page de commande et cette page.</li>
+  </ul>
+  <p>Ils agissent uniquement pour notre compte. Nous ne partageons rien d'autre avec personne, sauf si la loi l'exige. Les données sont chiffrées pendant leur transfert (HTTPS).</p>
+
+  <h2>Qui peut voir vos données</h2>
+  <p>Vous seul, connecté à votre compte. Un magasin qui ouvre son lien de commande voit les noms et prix de vos produits et peut vous envoyer une commande ; il ne voit rien d'autre. Nous consultons un compte uniquement pour l'assistance ou si la loi l'exige.</p>
+
+  <h2>Durée de conservation et suppression</h2>
+  <p>Nous gardons vos données tant que votre compte existe. Vous pouvez supprimer votre compte et toutes ses données à tout moment :</p>
+  <ul>
+    <li>dans l'application : <b>Plus › Supprimer mon compte</b>, ou</li>
+    <li>sur le web : <a href="delete-account.html?lang=fr">order.vanly.store/delete-account.html</a>.</li>
+  </ul>
+  <p>La suppression est immédiate et définitive. Les copies dans les sauvegardes de notre hébergeur disparaissent quand ces sauvegardes sont remplacées. Les rapports de plantage sont gardés 90 jours au plus.</p>
+
+  <h2>Enfants</h2>
+  <p>Vanly est une application professionnelle, elle n'est pas destinée aux enfants.</p>
+
+  <h2>Modifications et contact</h2>
+  <p>Si cette politique change, nous mettons à jour cette page et sa date. Questions : écrivez-nous sur WhatsApp au <span class="num">+961 70 720 475</span>.</p>
+</section>
+
+<!-- ───────── عربي ───────── -->
+<section lang="ar" dir="rtl" data-title="سياسة الخصوصية">
+  <div class="card">
+    <p class="muted">آخر تحديث: ١٣ كانون الأول ٢٠٢٦</p>
+    <p>ڤانلي تطبيق فواتير لشوفيرية التوزيع والمحلات الزغيرة. هالصفحة بتشرح شو بياخد التطبيق وصفحاتو عالإنترنت، ليش، مين كمان بيتعامل معو، وكيف بتمحيه. نحنا ما منبيع معلوماتك، ما في إعلانات، وما منلحقك على تطبيقات أو مواقع تانية.</p>
+  </div>
+
+  <h2>شو منجمع</h2>
+  <ul>
+    <li><b>حسابك:</b> رقم تلفونك (أو الإيميل للحسابات القديمة) وكلمة السر. كلمة السر محفوظة بشكل مشفّر وما منقدر نقراها.</li>
+    <li><b>اللي بتفوّتو لشغلك:</b> البضاعة والأسعار، المحلات وأساميها وأرقامها وعناوينها وملاحظاتها، الفواتير، الدفعات، الديون والرصيد، المرتجعات، مخزون السيارة والتحميل، المسارات والزيارات، وإعداداتك. منحفظها لتضلّ محفوظة ونفسها على كل تلفوناتك.</li>
+    <li><b>الموقع (بس إذا استعملتو):</b> مكان التلفون بالضبط لحظة ما بتخلّص بيعة (إذا "تسجيل الموقع على الفواتير" مشغّل) أو لما بتكبس "احفظ مكاني هلّق" لمحل. التطبيق ما بيقرا الموقع أبداً وهو مسكّر.</li>
+    <li><b>طلبيات محلاتك:</b> لما محل يستعمل رابط الطلبية، الأغراض والكميات والملاحظة اللي بيبعتها.</li>
+    <li><b>الاشتراك:</b> باقتك، لأيمتى مدفوع، ورموز التفعيل اللي استعملتها.</li>
+    <li><b>تقارير الأعطال:</b> إذا التطبيق علّق، تقرير تقني (الغلط، الشاشة، نوع التلفون، نسخة أندرويد ونسخة التطبيق). ما في اسمك ولا حسابك ولا محلاتك ولا مبالغ ولا شي كتبتو.</li>
+  </ul>
+
+  <h2>شو بيضلّ على تلفونك</h2>
+  <ul>
+    <li><b>الكاميرا:</b> لمسح الباركود. صور المسح ما بتنحفظ وما بتنبعت.</li>
+    <li><b>لوغو محلك:</b> الصورة اللي بتختارها للفواتير بتضلّ عالتلفون.</li>
+    <li><b>واتساب:</b> لما تبعت فاتورة أو رسالة، التطبيق بيفتح واتساب والنص جاهز وإنت اللي بتبعت. نحنا ما منقرا رسايلك ولا جهات الاتصال.</li>
+  </ul>
+
+  <h2>صور فواتير المورّد</h2>
+  <p>إذا استعملت "فاتورة المورّد"، الصورة اللي بتاخدها أو بتختارها بتنبعت لشركة Anthropic (اللي عاملة نموذج الذكاء الاصطناعي Claude) بس لتقرا البضاعة والكميات والأسعار. نحنا ما منحتفظ بالصورة. Anthropic بتتعامل معها حسب شروطها التجارية، اللي ما بتسمح تستعملها لتدريب نماذجها.</p>
+
+  <h2>مين بيتعامل مع معلوماتك</h2>
+  <ul>
+    <li><b>Supabase</b>: بيحفظ الحسابات ومعلومات الشغل (قاعدة البيانات وتسجيل الدخول).</li>
+    <li><b>Anthropic</b>: بتقرا صور فواتير المورّد، متل ما فوق.</li>
+    <li><b>Sentry</b>: بيستلم تقارير الأعطال.</li>
+    <li><b>GitHub Pages</b>: بيستضيف صفحة الطلبيات وهالصفحة.</li>
+  </ul>
+  <p>كلّن بيشتغلوا لصالحنا بس. ما منعطي شي تاني لحدا، إلا إذا القانون طلب. المعلومات مشفّرة وهي عم تنتقل (HTTPS).</p>
+
+  <h2>مين بيشوف معلوماتك</h2>
+  <p>إنت بس، وإنت فايت عحسابك. المحل اللي بيفتح رابط الطلبية بيشوف أسامي بضاعتك وأسعارها وبيقدر يبعتلك طلبية، وما بيشوف شي تاني. نحنا منفتح حساب بس لنساعد أو إذا القانون طلب.</p>
+
+  <h2>قدّيش منحتفظ فيها، وكيف بتمحيها</h2>
+  <p>منحتفظ بمعلوماتك طول ما حسابك موجود. فيك تمحي حسابك وكل معلوماتو بأي وقت:</p>
+  <ul>
+    <li>بالتطبيق: <b>المزيد › امحي حسابي</b>، أو</li>
+    <li>عالإنترنت: <a href="delete-account.html?lang=ar" class="num">order.vanly.store/delete-account.html</a>.</li>
+  </ul>
+  <p>المحي بيصير فوراً وما بيرجع. النسخ اللي بالنسخ الاحتياطية عند المزوّد بتروح لما تتبدّل هالنسخ. تقارير الأعطال بتنحفظ ٩٠ يوم بالأكتر.</p>
+
+  <h2>الولاد</h2>
+  <p>ڤانلي تطبيق للشغل، مش معمول للولاد.</p>
+
+  <h2>التغييرات والتواصل</h2>
+  <p>إذا تغيّرت هالسياسة، منحدّث هالصفحة وتاريخها. لأي سؤال: احكينا عالواتساب على <span class="num">+961 70 720 475</span>.</p>
+</section>
+
+</main>
+<script>
+  (function () {
+    var langs = ['en', 'fr', 'ar'];
+    var asked = new URLSearchParams(location.search).get('lang');
+    var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    var lang = langs.indexOf(asked) >= 0 ? asked : langs.indexOf(nav) >= 0 ? nav : 'en';
+    var shown = document.querySelector('section[lang="' + lang + '"]');
+    shown.classList.add('on');
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('title').textContent = shown.getAttribute('data-title');
+    document.title = 'Vanly – ' + shown.getAttribute('data-title');
+    document.querySelectorAll('nav a').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-lang') === lang)); });
+  })();
+</script>
+<noscript><style>section[lang="en"] { display: block; }</style></noscript>
+</body>
+</html>
